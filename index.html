@@ -60,6 +60,7 @@ input,select{font:inherit;padding:9px;border:1px solid var(--line);border-radius
 .pdfmode .noprint,.pdfmode .nav button,.pdfmode .tabs{display:none!important}
 .pdfmode .card{overflow:visible}
 @media print{.tabs,.nav button,.noprint,form.add,.del{display:none!important}.card,.box,.sum3{break-inside:avoid}}
+.del{display:none!important}
 </style>
 </head>
 <body>
@@ -130,10 +131,8 @@ const DEFAULT = { fee: 20000, start: '2027-01', carry: 0,
   members: ['김종구', '박재원', '심상엽', '문석일', '곽창근', '문상철'], payments: [], tx: [{ id: 'd1', type: 'in', date: '2026-12-23', name: '문석일 (회비 이월)', amt: 12712 }] };
 ['곽창근', '문상철'].forEach(n => { for (let m = 1; m <= 6; m++) DEFAULT.payments.push({ id: uid(), name: n, ym: '2027-' + p2(m), amt: 20000, date: '2026-12-30' }); });
 
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S) S = JSON.parse(JSON.stringify(DEFAULT));
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let S = JSON.parse(JSON.stringify(DEFAULT));
+function save() {}
 
 let viewYm = S.start, repYm = S.start, yr = +todayStr().slice(0, 4);
 let repText = '';
@@ -181,6 +180,7 @@ function renderFee() {
   $('f_tbl').innerHTML = h;
 }
 $('f_tbl').addEventListener('click', e => {
+  return;
   const mb = e.target.closest('button.mname');
   if (mb) { openMember(mb.dataset.mem); return; }
   const b = e.target.closest('button.cell');
@@ -239,6 +239,7 @@ function renderTx() {
   $('t_list').innerHTML = block('in', '수입') + block('out', '지출');
 }
 $('t_list').addEventListener('click', e => {
+  return;
   const id = e.target.dataset.id;
   if (!id) return;
   S.tx = S.tx.filter(t => t.id !== id); save(); renderAll();

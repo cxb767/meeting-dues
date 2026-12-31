@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f6fed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>홍천군 예비군지휘관 회비현황 (읽기 전용)</title>
@@ -384,5 +388,6 @@ $('r_next').onclick = () => { repYm = addM(repYm, 1); renderAll(); };
 function renderAll() { renderFee(); renderTx(); renderRep(); }
 renderAll();
 </script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>

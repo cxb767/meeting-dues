@@ -221,16 +221,21 @@ function renderTx() {
   $('t_in').textContent = won(sumOf(list, 'in'));
   $('t_out').textContent = won(sumOf(list, 'out'));
   $('t_bal').textContent = won(S.carry + sumOf(all, 'in') - sumOf(all, 'out'));
-  const groups = {};
-  list.forEach(e => (groups[e.date] = groups[e.date] || []).push(e));
-  const dates = Object.keys(groups).sort().reverse();
-  $('t_list').innerHTML = dates.length ? dates.map(d => {
-    const [, m, dd] = d.split('-');
-    return `<div class="day">${+m}월 ${+dd}일</div>` + groups[d].map(e =>
-      `<div class="item"><div><b>${esc(e.name)}</b><div class="sub">${esc(e.memo)}</div></div>` +
-      `<div style="text-align:right"><b class="${e.kind === 'in' ? 'pos' : 'neg'}">${e.kind === 'in' ? '+' : '-'}${won(e.amt)}</b>` +
-      (e.isTx ? ` <button class="del" data-id="${e.id}">삭제</button>` : '') + `</div></div>`).join('');
-  }).join('') : '<div class="card sub">내역이 없습니다</div>';
+  const block = (kind, title) => {
+    const part = list.filter(e => e.kind === kind);
+    const groups = {};
+    part.forEach(e => (groups[e.date] = groups[e.date] || []).push(e));
+    const dates = Object.keys(groups).sort().reverse();
+    const body = dates.length ? dates.map(d => {
+      const [, m, dd] = d.split('-');
+      return `<div class="day">${+m}월 ${+dd}일</div>` + groups[d].map(e =>
+        `<div class="item"><div><b>${esc(e.name)}</b><div class="sub">${esc(e.memo)}</div></div>` +
+        `<div style="text-align:right"><b class="${kind === 'in' ? 'pos' : 'neg'}">${kind === 'in' ? '+' : '-'}${won(e.amt)}</b>` +
+        (e.isTx ? ` <button class="del" data-id="${e.id}">삭제</button>` : '') + `</div></div>`).join('');
+    }).join('') : '<div class="sub" style="padding:8px 0">내역이 없습니다</div>';
+    return `<div class="card"><h3 style="margin:0 0 6px">${title}</h3>${body}</div>`;
+  };
+  $('t_list').innerHTML = block('in', '수입') + block('out', '지출');
 }
 $('t_list').addEventListener('click', e => {
   const id = e.target.dataset.id;

@@ -66,7 +66,7 @@ input,select{font:inherit;padding:9px;border:1px solid var(--line);border-radius
   <h1>홍천군 예비군지휘관</h1>
   <button class="btn noprint" id="pdfTop">PDF 저장</button>
 </div>
-<div class="urlbar noprint"><span id="urlTxt"></span></div>
+<div class="urlbar noprint"><span id="urlTxt" style="cursor:pointer;user-select:auto"></span></div>
 
 <div class="tabs noprint">
   <button data-t="fee" class="on">회비현황</button>
@@ -316,6 +316,15 @@ function renderRep() {
 }
 function flash(t) { $('msg').textContent = t; setTimeout(() => $('msg').textContent = '', 1500); }
 $('urlTxt').textContent = location.href;
+$('urlTxt').addEventListener('click', async () => {
+  const u = location.href;
+  try { await navigator.clipboard.writeText(u); flash('주소 복사됨'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = u; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); flash('주소 복사됨'); } catch (er) { flash('복사 실패'); }
+    ta.remove();
+  }
+});
 $('copyBtn').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(repText); flash('복사됨'); }
   catch (e) {

@@ -56,8 +56,6 @@ input,select{font:inherit;padding:9px;border:1px solid var(--line);border-radius
 .pdfmode .noprint,.pdfmode .nav button,.pdfmode .tabs{display:none!important}
 .pdfmode .card{overflow:visible}
 @media print{.tabs,.nav button,.noprint,form.add,.del{display:none!important}.card,.box,.sum3{break-inside:avoid}}
-#f_tbl button{pointer-events:none;cursor:default}
-#v-tx .del,#v-fee .card.noprint,#v-tx form.add,#v-tx .card:has(#up_file),#ed,#me{display:none!important}
 </style>
 </head>
 <body>
@@ -78,39 +76,7 @@ input,select{font:inherit;padding:9px;border:1px solid var(--line);border-radius
   <div class="nav"><button id="f_prev">‹</button><b id="f_title"></b><button id="f_next">›</button></div>
   <div class="box"><span>전체 회원 미납액</span><b class="neg" id="f_total"></b></div>
   <div class="card"><table id="f_tbl"></table></div>
-  <div class="sub" style="margin:8px 16px">칸을 누르면 납부 처리되고, 다시 누르면 취소됩니다. 하단 미납액은 해당 연도 12월까지 누적입니다.</div>
-  <div class="card hide noprint" id="me">
-    <b>회원 관리</b>
-    <div class="sub" style="margin:4px 0 8px">이름을 고치거나 회원을 목록에서 뺄 수 있습니다. 삭제해도 납부 기록과 수입/지출 내역은 그대로 남습니다.</div>
-    <input id="me_name" style="width:100%">
-    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
-      <button class="btn" id="me_save">이름 저장</button>
-      <button class="btn gray" id="me_close">닫기</button>
-      <button class="del" id="me_del">회원 삭제</button>
-    </div>
-  </div>
-  <div class="card hide noprint" id="ed">
-    <b id="ed_title"></b>
-    <div class="sub" style="margin:4px 0 8px">납부일과 금액을 바꾸거나 납부를 취소할 수 있습니다.</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <input type="date" id="ed_date" style="flex:1;min-width:140px">
-      <input type="number" id="ed_amt" min="1" style="width:120px">
-    </div>
-    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
-      <button class="btn" id="ed_save">저장</button>
-      <button class="btn gray" id="ed_close">닫기</button>
-      <button class="del" id="ed_del">납부 취소</button>
-    </div>
-  </div>
-  <div class="card noprint">
-    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <input id="m_name" placeholder="새 회원 이름" style="flex:1;min-width:120px">
-      <button class="btn" id="m_add">회원 추가</button>
-    </div>
-    <div class="row" style="display:flex;gap:8px;align-items:center;margin-top:10px">
-      <span class="sub">월회비</span><input type="number" id="m_fee" style="width:140px">
-    </div>
-  </div>
+  <div class="sub" style="margin:8px 16px">하단 미납액은 해당 연도 12월까지 누적입니다.</div>
 </section>
 
 <!-- 수입/지출 -->
@@ -121,21 +87,7 @@ input,select{font:inherit;padding:9px;border:1px solid var(--line);border-radius
     <div><span>기간 지출</span><b class="neg" id="t_out"></b></div>
     <div><span>전체 잔고</span><b id="t_bal"></b></div>
   </div>
-  <form class="add" id="addForm">
-    <select id="a_type"><option value="in">입금</option><option value="out">출금</option></select>
-    <input type="date" id="a_date" required>
-    <input class="wide" id="a_name" placeholder="내용 (예: 식비, 행사 찬조)" required>
-    <input id="a_amt" type="number" placeholder="금액" min="1" required>
-    <button class="btn" type="submit">추가</button>
-  </form>
   <div id="t_list"></div>
-  <div class="card">
-    <b>표 업로드</b>
-    <div class="sub" style="margin:4px 0 8px">날짜 | 내용 | 금액 형식으로 붙여넣거나 파일을 선택하세요. 금액이 음수(-)면 출금, 양수면 입금으로 등록되며, 같은 내역은 다시 등록되지 않습니다.</div>
-    <input type="file" id="up_file" accept=".txt,.csv,.md" style="margin-bottom:8px">
-    <textarea id="up_src" placeholder="| 날짜 | 내용 | 금액 |" style="width:100%;min-height:110px;font:inherit;font-size:13px;padding:9px;border:1px solid var(--line);border-radius:8px"></textarea>
-    <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn" id="up_go">업로드 반영</button><span id="up_msg" class="sub"></span></div>
-  </div>
   <div class="sub" style="margin:10px 16px">정기회비 납부는 회비현황 탭에서 처리하면 수입에 자동 반영됩니다.</div>
 </section>
 
@@ -171,13 +123,13 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const monthsBetween = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5) - +a.slice(5)) + 1;
 
 const DEFAULT = { fee: 20000, start: '2027-01', carry: 0,
-  members: ['김종구', '박재원', '심상엽', '문석일', '곽창근', '문상철'], payments: [], tx: [{ id: 't1', type: 'out', date: '2026-12-25', name: '회식비', amt: 50000 }, { id: 't2', type: 'out', date: '2026-12-20', name: '회식비', amt: 45000 }, { id: 't3', type: 'out', date: '2026-12-15', name: '회식비', amt: 40000 }, { id: 't4', type: 'out', date: '2026-12-10', name: '회식비', amt: 45000 }] };
-['곽창근', '문상철'].forEach(n => { for (let m = 1; m <= 6; m++) DEFAULT.payments.push({ id: uid(), name: n, ym: '2027-' + p2(m), amt: 20000, date: '' }); });
+  members: ['김종구', '박재원', '심상엽', '문석일', '곽창근', '문상철'], payments: [], tx: [{ id: 'd1', type: 'in', date: '2026-12-23', name: '문석일 (회비 이월)', amt: 12712 }] };
+['곽창근', '문상철'].forEach(n => { for (let m = 1; m <= 6; m++) DEFAULT.payments.push({ id: uid(), name: n, ym: '2027-' + p2(m), amt: 20000, date: '2026-12-30' }); });
 
 let S;
-S = null;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 if (!S) S = JSON.parse(JSON.stringify(DEFAULT));
-function save() {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 let viewYm = S.start, repYm = S.start, yr = +todayStr().slice(0, 4);
 let repText = '';
@@ -204,7 +156,7 @@ function renderFee() {
   const dec = yy + '-12';
   const total = S.members.reduce((a, n) => a + unpaidUpTo(n, dec), 0);
   $('f_total').textContent = won(total) + '원';
-  let h = '<tr><th>월</th>' + S.members.map(n => `<th><button class="mname" data-mem="${esc(n)}">${esc(n)}</button></th>`).join('') + '</tr>';
+  let h = '<tr><th>월</th>' + S.members.map(n => `<th>${esc(n)}</th>`).join('') + '</tr>';
   for (let m = 1; m <= 12; m++) {
     const ym = yy + '-' + p2(m);
     h += `<tr><td class="name">${m}월</td>` + S.members.map(n => {
@@ -223,7 +175,6 @@ function renderFee() {
     return `<td class="money ${u ? 'neg' : ''}">${won(u)}</td>`;
   }).join('') + '</tr>';
   $('f_tbl').innerHTML = h;
-  $('m_fee').value = S.fee;
 }
 $('f_tbl').addEventListener('click', e => {
   const mb = e.target.closest('button.mname');
@@ -234,14 +185,6 @@ $('f_tbl').addEventListener('click', e => {
   if (paidRecs(n, m).length) { openEdit(n, m); return; }
   S.payments.push({ id: uid(), name: n, ym: m, amt: S.fee, date: todayStr() });
   save(); renderAll();
-});
-$('m_add').addEventListener('click', () => {
-  const n = $('m_name').value.trim();
-  if (!n || S.members.includes(n)) return;
-  S.members.push(n); $('m_name').value = ''; save(); renderAll();
-});
-$('m_fee').addEventListener('change', () => {
-  const v = +$('m_fee').value; if (v > 0) { S.fee = v; save(); renderAll(); }
 });
 
 /* 납부 수정 */
@@ -256,20 +199,6 @@ function openEdit(n, m) {
   $('ed').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function closeEdit() { edit = null; $('ed').classList.add('hide'); }
-$('ed_save').addEventListener('click', () => {
-  if (!edit) return;
-  const d = $('ed_date').value, amt = +$('ed_amt').value;
-  if (!d || !amt) return;
-  S.payments = S.payments.filter(p => !(p.name === edit.n && p.ym === edit.m));
-  S.payments.push({ id: uid(), name: edit.n, ym: edit.m, amt, date: d });
-  save(); closeEdit(); renderAll();
-});
-$('ed_del').addEventListener('click', () => {
-  if (!edit) return;
-  S.payments = S.payments.filter(p => !(p.name === edit.n && p.ym === edit.m));
-  save(); closeEdit(); renderAll();
-});
-$('ed_close').addEventListener('click', closeEdit);
 
 /* 회원 관리 */
 let memEdit = null;
@@ -280,21 +209,6 @@ function openMember(n) {
   $('me').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function closeMember() { memEdit = null; $('me').classList.add('hide'); }
-$('me_save').addEventListener('click', () => {
-  if (!memEdit) return;
-  const nn = $('me_name').value.trim();
-  if (!nn) return;
-  if (nn !== memEdit && S.members.includes(nn)) return;
-  S.members = S.members.map(x => x === memEdit ? nn : x);
-  S.payments.forEach(p => { if (p.name === memEdit) p.name = nn; });
-  save(); closeMember(); renderAll();
-});
-$('me_del').addEventListener('click', () => {
-  if (!memEdit) return;
-  S.members = S.members.filter(x => x !== memEdit);
-  save(); closeMember(); renderAll();
-});
-$('me_close').addEventListener('click', closeMember);
 
 /* 수입/지출 */
 function renderTx() {
@@ -319,14 +233,6 @@ $('t_list').addEventListener('click', e => {
   const id = e.target.dataset.id;
   if (!id) return;
   S.tx = S.tx.filter(t => t.id !== id); save(); renderAll();
-});
-$('addForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const amt = +$('a_amt').value;
-  if (!amt) return;
-  S.tx.push({ id: uid(), type: $('a_type').value, date: $('a_date').value || todayStr(), name: $('a_name').value.trim(), amt });
-  $('a_name').value = ''; $('a_amt').value = '';
-  save(); renderAll();
 });
 
 /* 표 업로드 */
@@ -370,18 +276,6 @@ function doUpload(text) {
   save(); renderAll();
   $('up_msg').textContent = `추가 ${added}건, 중복 ${dup}건` + (bad.length ? `, 형식 오류 ${bad.length}줄` : '');
 }
-$('up_go').addEventListener('click', () => {
-  const t = $('up_src').value;
-  if (!t.trim()) { $('up_msg').textContent = '표를 붙여넣거나 파일을 선택하세요'; return; }
-  doUpload(t);
-});
-$('up_file').addEventListener('change', e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = () => { $('up_src').value = String(r.result); doUpload(String(r.result)); };
-  r.readAsText(f);
-});
 
 /* 보고서 */
 function renderRep() {
@@ -483,7 +377,6 @@ $('r_prev').onclick = () => { repYm = addM(repYm, -1); renderAll(); };
 $('r_next').onclick = () => { repYm = addM(repYm, 1); renderAll(); };
 
 function renderAll() { renderFee(); renderTx(); renderRep(); }
-$('a_date').value = todayStr();
 renderAll();
 </script>
 </body>

@@ -72,6 +72,8 @@ input,select{font:inherit;padding:9px;border:1px solid var(--line);border-radius
 
 <div class="tabs noprint">
   <button data-t="fee" class="on">회비현황</button>
+  <button data-t="in">수입</button>
+  <button data-t="out">지출</button>
   <button data-t="rep">보고서</button>
 </div>
 
@@ -134,7 +136,7 @@ const DEFAULT = { fee: 20000, start: '2027-01', carry: 0,
 let S = JSON.parse(JSON.stringify(DEFAULT));
 function save() {}
 
-let viewYm = S.start, repYm = S.start, yr = +todayStr().slice(0, 4);
+let viewYm = S.start, repYm = '2026-12', yr = +todayStr().slice(0, 4);
 let repText = '';
 
 function paidRecs(name, ym) { return S.payments.filter(p => p.name === name && p.ym === ym); }
@@ -215,6 +217,7 @@ function openMember(n) {
 function closeMember() { memEdit = null; $('me').classList.add('hide'); }
 
 /* 수입/지출 */
+let txKind = 'in';
 function renderTx() {
   $('t_title').textContent = yr + '년';
   const all = entries();
@@ -236,7 +239,7 @@ function renderTx() {
     }).join('') : '<div class="sub" style="padding:8px 0">내역이 없습니다</div>';
     return `<div class="card"><h3 style="margin:0 0 6px">${title}</h3>${body}</div>`;
   };
-  $('t_list').innerHTML = block('in', '수입') + block('out', '지출');
+  $('t_list').innerHTML = block(txKind, txKind === 'in' ? '수입' : '지출');
 }
 $('t_list').addEventListener('click', e => {
   return;
@@ -377,7 +380,11 @@ $('pdfTop').addEventListener('click', savePdf);
 /* 탭 & 이동 */
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  ['fee', 'tx', 'rep'].forEach(t => $('v-' + t).classList.toggle('hide', t !== b.dataset.t));
+  const t = b.dataset.t;
+  if (t === 'in' || t === 'out') txKind = t;
+  const view = (t === 'in' || t === 'out') ? 'tx' : t;
+  ['fee', 'tx', 'rep'].forEach(v => $('v-' + v).classList.toggle('hide', v !== view));
+  renderTx();
 }));
 $('f_prev').onclick = () => { viewYm = addM(viewYm, -12); renderAll(); };
 $('f_next').onclick = () => { viewYm = addM(viewYm, 12); renderAll(); };

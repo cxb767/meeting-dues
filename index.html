@@ -218,15 +218,17 @@ function renderTx() {
   $('t_bal').textContent = won(S.carry + sumOf(all, 'in') - sumOf(all, 'out'));
   const block = (kind, title) => {
     const part = list.filter(e => e.kind === kind);
-    const groups = {};
-    part.forEach(e => (groups[e.date] = groups[e.date] || []).push(e));
-    const dates = Object.keys(groups).sort().reverse();
-    const body = dates.length ? dates.map(d => {
-      const [, m, dd] = d.split('-');
-      return `<div class="day">${+m}월 ${+dd}일</div>` + groups[d].map(e =>
-        `<div class="item"><div><b>${esc(e.name)}</b><div class="sub">${esc(e.memo)}</div></div>` +
-        `<div style="text-align:right"><b class="${kind === 'in' ? 'pos' : 'neg'}">${kind === 'in' ? '+' : '-'}${won(e.amt)}</b>` +
-        (e.isTx ? ` <button class="del" data-id="${e.id}">삭제</button>` : '') + `</div></div>`).join('');
+    const months = {};
+    part.forEach(e => (months[e.date.slice(0, 7)] = months[e.date.slice(0, 7)] || []).push(e));
+    const keys = Object.keys(months).sort().reverse();
+    const body = keys.length ? keys.map(ym => {
+      const items = months[ym].sort((x, y) => x.date < y.date ? 1 : -1);
+      const tot = items.reduce((t, e) => t + e.amt, 0);
+      return `<div class="day" style="display:flex;justify-content:space-between"><span>${+ym.slice(5)}월</span><span class="${kind === 'in' ? 'pos' : 'neg'}">${kind === 'in' ? '+' : '-'}${won(tot)}원</span></div>` +
+        items.map(e =>
+          `<div class="item"><div><b>${esc(e.name)}</b><div class="sub">${e.date.slice(5).replace('-', '.')}${e.memo ? ' · ' + esc(e.memo) : ''}</div></div>` +
+          `<div style="text-align:right"><b class="${kind === 'in' ? 'pos' : 'neg'}">${kind === 'in' ? '+' : '-'}${won(e.amt)}</b>` +
+          (e.isTx ? ` <button class="del" data-id="${e.id}">삭제</button>` : '') + `</div></div>`).join('');
     }).join('') : '<div class="sub" style="padding:8px 0">내역이 없습니다</div>';
     return `<div class="card"><h3 style="margin:0 0 6px">${title}</h3>${body}</div>`;
   };
